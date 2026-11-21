@@ -18,3 +18,22 @@ long long User::getCredit() const {
 long long User::getDebt() const {
     return balance < 0 ? -balance : 0;
 }
+
+bool User::canAfford(long long fare) const {
+    if (balance < 0) {
+        return fare <= maxDebt + balance;
+    }
+    return fare - balance <= maxDebt;
+}
+
+int User::getTripId() const {
+    return activeTripId;
+}
+
+void User::startTrip(int tripId) {
+    activeTripId = tripId;
+}
+
+void User::clearTrip() {
+    activeTripId = TripIds::none;
+}

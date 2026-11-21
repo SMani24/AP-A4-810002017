@@ -4,6 +4,8 @@
 struct Point {
     int x;
     int y;
+
+    long long distanceTo(Point other) const;
 };
 
 #endif

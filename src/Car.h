@@ -1,22 +1,37 @@
 #ifndef UTCAB_CAR_H
 #define UTCAB_CAR_H
 
+#include "Constants.h"
 #include "Point.h"
 
 #include <string>
-#include <utility>
+
+using namespace std;
+
+enum CarStatus {
+    Idle,
+    ToOrigin
+};
 
 class Car {
 public:
-    Car(std::string model, Point position, int battery, int consumption)
-        : model(std::move(model)), position(position),
-          battery(battery), consumption(consumption) {}
+    Car(const string& model, Point position, long double battery, long double consumption);
+
+    Point getPosition() const;
+    long double getBattery() const;
+    CarStatus getStatus() const;
+    long double batteryAfter(long long distance) const;
+    void assignTrip(int tripId, bool reservedPort, int stationId);
 
 private:
-    std::string model;
+    string model;
     Point position;
-    int battery;
-    int consumption;
+    long double battery;
+    long double consumption;
+    CarStatus status = CarStatus::Idle;
+    int activeTripId = TripIds::none;
+    bool reservedPort = false;
+    int reservedStationId = 0;
 };
 
 #endif

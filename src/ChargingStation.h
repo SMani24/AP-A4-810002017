@@ -3,18 +3,29 @@
 
 #include "Point.h"
 
+#include <cstddef>
+#include <map>
 #include <string>
-#include <utility>
+
+using namespace std;
 
 class ChargingStation {
 public:
-    ChargingStation(std::string name, Point position, int capacity)
-        : name(std::move(name)), position(position), capacity(capacity) {}
+    ChargingStation(const string& name, Point position, size_t capacity);
+
+    Point getPosition() const;
+    bool hasFreePort() const;
+    void reservePort(int carId);
 
 private:
-    std::string name;
+    enum PortStatus {
+        Reserved
+    };
+
+    string name;
     Point position;
-    int capacity;
+    size_t capacity;
+    map<int, PortStatus> ports;
 };
 
 #endif

@@ -1,25 +1,53 @@
-#include "UTCab.h"
+#include "Csv.h"
 
 #include <fstream>
-#include <stdexcept>
+#include <iostream>
 #include <vector>
 
 using namespace std;
 
 namespace {
 
-ifstream openCsv(const string& path) {
-    ifstream file(path);
+const char separator = ',';
+const char quote = '"';
+const char carriageReturn = '\r';
+
+namespace UserColumn {
+    const int username = 0;
+    const int balance = 1;
+    const int maxDebt = 2;
+}
+
+namespace CarColumn {
+    const int id = 0;
+    const int model = 1;
+    const int x = 2;
+    const int y = 3;
+    const int battery = 4;
+    const int consumption = 5;
+}
+
+namespace StationColumn {
+    const int id = 0;
+    const int name = 1;
+    const int x = 2;
+    const int y = 3;
+    const int capacity = 4;
+}
+
+bool openCsv(ifstream& file, const string& path) {
+    file.open(path);
     if (!file) {
-        throw runtime_error("Cannot open file: " + path);
+        cerr << "Cannot open file: " << path << '\n';
+        return false;
     }
     string header;
     getline(file, header);
-    return file;
+    return true;
 }
 
 vector<string> splitCsvRow(string line) {
-    if (!line.empty() && line.back() == '\r') {
+    if (!line.empty() && line.back() == carriageReturn) {
         line.pop_back();
     }
 
@@ -27,15 +55,15 @@ vector<string> splitCsvRow(string line) {
     bool quoted = false;
     for (size_t index = 0; index < line.size(); ++index) {
         char character = line[index];
-        if (character == '"') {
-            if (quoted && index + 1 < line.size() && line[index + 1] == '"') {
-                fields.back() += '"';
+        if (character == quote) {
+            if (quoted && index + 1 < line.size() && line[index + 1] == quote) {
+                fields.back() += quote;
                 ++index;
             } else {
                 quoted = !quoted;
             }
-        } else if (character == ',' && !quoted) {
-            fields.emplace_back();
+        } else if (character == separator && !quoted) {
+            fields.push_back("");
         } else {
             fields.back() += character;
         }
@@ -43,41 +71,55 @@ vector<string> splitCsvRow(string line) {
     return fields;
 }
 
-}
-
-UTCab::UTCab(const string& usersPath, const string& carsPath,
-             const string& stationsPath) {
-    loadUsers(usersPath);
-    loadCars(carsPath);
-    loadStations(stationsPath);
-}
-
-void UTCab::loadUsers(const string& path) {
-    ifstream file = openCsv(path);
+bool loadUsers(UTCab& cab, const string& path) {
+    ifstream file;
+    if (!openCsv(file, path)) {
+        return false;
+    }
     string line;
     while (getline(file, line)) {
-        vector<string> row = splitCsvRow(line);
-        users.try_emplace(row.at(0), stoll(row.at(1)), stoll(row.at(2)));
+        const vector<string> row = splitCsvRow(line);
+        const User user(stoll(row[UserColumn::balance]), stoll(row[UserColumn::maxDebt]));
+        cab.addUser(row[UserColumn::username], user);
     }
+    return true;
 }
 
-void UTCab::loadCars(const string& path) {
-    ifstream file = openCsv(path);
+bool loadCars(UTCab& cab, const string& path) {
+    ifstream file;
+    if (!openCsv(file, path)) {
+        return false;
+    }
     string line;
     while (getline(file, line)) {
-        vector<string> row = splitCsvRow(line);
-        Point position{stoi(row.at(2)), stoi(row.at(3))};
-        cars.try_emplace(stoi(row.at(0)), row.at(1), position,
-                         stoi(row.at(4)), stoi(row.at(5)));
+        const vector<string> row = splitCsvRow(line);
+        const Point position{stoi(row[CarColumn::x]), stoi(row[CarColumn::y])};
+        const Car car(row[CarColumn::model], position, stold(row[CarColumn::battery]),
+                      stold(row[CarColumn::consumption]));
+        cab.addCar(stoi(row[CarColumn::id]), car);
     }
+    return true;
 }
 
-void UTCab::loadStations(const string& path) {
-    ifstream file = openCsv(path);
+bool loadStations(UTCab& cab, const string& path) {
+    ifstream file;
+    if (!openCsv(file, path)) {
+        return false;
+    }
     string line;
     while (getline(file, line)) {
-        vector<string> row = splitCsvRow(line);
-        Point position{stoi(row.at(2)), stoi(row.at(3))};
-        stations.try_emplace(stoi(row.at(0)), row.at(1), position, stoi(row.at(4)));
+        const vector<string> row = splitCsvRow(line);
+        const Point position{stoi(row[StationColumn::x]), stoi(row[StationColumn::y])};
+        const ChargingStation station(row[StationColumn::name], position,
+                                      stoull(row[StationColumn::capacity]));
+        cab.addStation(stoi(row[StationColumn::id]), station);
     }
+    return true;
+}
+
+}
+
+bool loadCsvFiles(UTCab& cab, const string& usersPath, const string& carsPath,
+                  const string& stationsPath) {
+    return loadUsers(cab, usersPath) && loadCars(cab, carsPath) && loadStations(cab, stationsPath);
 }
