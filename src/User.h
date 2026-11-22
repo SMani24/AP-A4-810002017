@@ -14,6 +14,7 @@ public:
     int getTripId() const;
     void startTrip(int tripId);
     void clearTrip();
+    void finishTrip(long long fare);
 
 private:
     long long balance;

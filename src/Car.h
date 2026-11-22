@@ -10,7 +10,9 @@ using namespace std;
 
 enum CarStatus {
     Idle,
-    ToOrigin
+    ToOrigin,
+    ToDestination,
+    ToStation
 };
 
 class Car {
@@ -20,8 +22,11 @@ public:
     Point getPosition() const;
     long double getBattery() const;
     CarStatus getStatus() const;
+    int getTripId() const;
     long double batteryAfter(long long distance) const;
     void assignTrip(int tripId, bool reservedPort, int stationId);
+    void arriveAtOrigin(Point origin);
+    void arriveAtDestination(Point destination);
 
 private:
     string model;
@@ -32,6 +37,8 @@ private:
     int activeTripId = TripIds::none;
     bool reservedPort = false;
     int reservedStationId = 0;
+
+    void travelTo(Point destination);
 };
 
 #endif

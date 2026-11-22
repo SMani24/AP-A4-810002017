@@ -37,3 +37,8 @@ void User::startTrip(int tripId) {
 void User::clearTrip() {
     activeTripId = TripIds::none;
 }
+
+void User::finishTrip(long long fare) {
+    balance -= fare;
+    clearTrip();
+}

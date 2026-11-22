@@ -20,6 +20,8 @@ namespace Commands {
     const string cancelTripRequest = "cancel_trip_request";
     const string chargeWallet = "charge_wallet";
     const string userReport = "user_report";
+    const string carArrivalOrigin = "car_arrival_origin";
+    const string carArrivalDestination = "car_arrival_destination";
 }
 
 void printUserReport(const string& username, const AccountReport& report) {
@@ -80,6 +82,35 @@ void handleTripCancellation(UTCab& cab, istringstream& input) {
     }
 }
 
+void printCarEvent(int carId, const CarEventResult& result,
+                   const string& success, const string& wrongStatus) {
+    cout << "Car " << carId << ' ';
+    if (result.status == CarNotFound) {
+        cout << "not found.\n";
+    } else if (result.status == WrongCarStatus) {
+        cout << wrongStatus << '\n';
+    } else {
+        cout << success << '\n';
+        for (const Assignment& assignment : result.assignments) {
+            printAssignment(assignment);
+        }
+    }
+}
+
+void handleCarEvent(UTCab& cab, const string& command, istringstream& input) {
+    int carId;
+    if (!(input >> carId)) {
+        return;
+    }
+    if (command == Commands::carArrivalOrigin) {
+        printCarEvent(carId, cab.carArrivalOrigin(carId),
+                      "arrived at origin.", "is not en route to any origin.");
+    } else if (command == Commands::carArrivalDestination) {
+        printCarEvent(carId, cab.carArrivalDestination(carId),
+                      "arrived at destination.", "is not on any trip.");
+    }
+}
+
 void handleCommand(UTCab& cab, const string& line) {
     istringstream input(line);
     string command;
@@ -101,6 +132,8 @@ void handleCommand(UTCab& cab, const string& line) {
         if (input >> username) {
             printUserReport(username, cab.userReport(username));
         }
+    } else {
+        handleCarEvent(cab, command, input);
     }
 }
 

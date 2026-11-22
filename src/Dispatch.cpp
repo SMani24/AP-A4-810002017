@@ -121,3 +121,19 @@ void UTCab::assignTrip(int tripId, Trip& trip, const DispatchChoice& choice) {
     trip.hasCar = true;
     trip.carId = choice.carId;
 }
+
+vector<Assignment> UTCab::matchWaitingTrips() {
+    vector<Assignment> assignments;
+    for (int tripId : waitingTripIds) {
+        Trip& trip = trips.at(tripId);
+        const DispatchChoice choice = chooseCar(trip);
+        if (choice.found) {
+            assignTrip(tripId, trip, choice);
+            assignments.push_back({tripId, choice.carId});
+        }
+    }
+    for (const Assignment& assignment : assignments) {
+        waitingTripIds.erase(assignment.tripId);
+    }
+    return assignments;
+}

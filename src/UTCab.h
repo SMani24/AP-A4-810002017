@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 using namespace std;
 
@@ -37,6 +38,17 @@ struct RequestResult {
     int carId;
 };
 
+enum CarEventStatus {
+    EventAccepted,
+    CarNotFound,
+    WrongCarStatus
+};
+
+struct CarEventResult {
+    CarEventStatus status;
+    vector<Assignment> assignments;
+};
+
 class UTCab {
 public:
     void addUser(const string& username, const User& user);
@@ -46,6 +58,8 @@ public:
     AccountReport userReport(const string& username) const;
     RequestResult requestTrip(const string& username, Point origin, Point destination);
     bool cancelTripRequest(const string& username, int tripId);
+    CarEventResult carArrivalOrigin(int carId);
+    CarEventResult carArrivalDestination(int carId);
 
 private:
     struct Trip {
@@ -80,6 +94,8 @@ private:
     StationChoice nearestFreeStation(Point destination) const;
     DispatchChoice chooseCar(const Trip& trip) const;
     void assignTrip(int tripId, Trip& trip, const DispatchChoice& choice);
+    vector<Assignment> matchWaitingTrips();
+    CarEventStatus checkCarStatus(int carId, CarStatus requiredStatus) const;
 };
 
 #endif

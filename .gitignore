@@ -1,1 +1,4 @@
 /UTCab
+/.build/
+/tests/
+/test-failures/
