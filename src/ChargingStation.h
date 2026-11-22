@@ -16,10 +16,13 @@ public:
     Point getPosition() const;
     bool hasFreePort() const;
     void reservePort(int carId);
+    void occupyPort(int carId);
+    void releasePort(int carId);
 
 private:
     enum PortStatus {
-        Reserved
+        Reserved,
+        Occupied
     };
 
     string name;

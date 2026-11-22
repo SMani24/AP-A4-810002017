@@ -21,6 +21,10 @@ int Car::getTripId() const {
     return activeTripId;
 }
 
+int Car::getReservedStationId() const {
+    return reservedStationId;
+}
+
 long double Car::batteryAfter(long long distance) const {
     return battery - distance * consumption;
 }
@@ -45,6 +49,18 @@ void Car::arriveAtDestination(Point destination) {
     } else {
         status = CarStatus::Idle;
     }
+}
+
+void Car::arriveAtStation(Point station) {
+    travelTo(station);
+    status = CarStatus::Charging;
+}
+
+void Car::finishCharging() {
+    battery = BatteryLevels::full;
+    reservedPort = false;
+    reservedStationId = 0;
+    status = CarStatus::Idle;
 }
 
 void Car::travelTo(Point destination) {

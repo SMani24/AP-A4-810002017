@@ -39,3 +39,28 @@ CarEventResult UTCab::carArrivalDestination(int carId) {
     }
     return {EventAccepted, {}};
 }
+
+CarEventResult UTCab::carArrivalStation(int carId) {
+    const CarEventStatus status = checkCarStatus(carId, CarStatus::ToStation);
+    if (status != EventAccepted) {
+        return {status, {}};
+    }
+
+    Car& car = cars.at(carId);
+    ChargingStation& station = stations.at(car.getReservedStationId());
+    car.arriveAtStation(station.getPosition());
+    station.occupyPort(carId);
+    return {EventAccepted, {}};
+}
+
+CarEventResult UTCab::carFullyCharged(int carId) {
+    const CarEventStatus status = checkCarStatus(carId, CarStatus::Charging);
+    if (status != EventAccepted) {
+        return {status, {}};
+    }
+
+    Car& car = cars.at(carId);
+    stations.at(car.getReservedStationId()).releasePort(carId);
+    car.finishCharging();
+    return {EventAccepted, matchWaitingTrips()};
+}

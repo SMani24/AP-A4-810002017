@@ -60,6 +60,8 @@ public:
     bool cancelTripRequest(const string& username, int tripId);
     CarEventResult carArrivalOrigin(int carId);
     CarEventResult carArrivalDestination(int carId);
+    CarEventResult carArrivalStation(int carId);
+    CarEventResult carFullyCharged(int carId);
 
 private:
     struct Trip {

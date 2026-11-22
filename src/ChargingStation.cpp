@@ -16,3 +16,11 @@ bool ChargingStation::hasFreePort() const {
 void ChargingStation::reservePort(int carId) {
     ports[carId] = Reserved;
 }
+
+void ChargingStation::occupyPort(int carId) {
+    ports.at(carId) = Occupied;
+}
+
+void ChargingStation::releasePort(int carId) {
+    ports.erase(carId);
+}

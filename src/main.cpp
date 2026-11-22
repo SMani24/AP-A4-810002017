@@ -22,6 +22,8 @@ namespace Commands {
     const string userReport = "user_report";
     const string carArrivalOrigin = "car_arrival_origin";
     const string carArrivalDestination = "car_arrival_destination";
+    const string carArrivalStation = "car_arrival_station";
+    const string carFullyCharged = "car_fully_charged";
 }
 
 void printUserReport(const string& username, const AccountReport& report) {
@@ -108,6 +110,12 @@ void handleCarEvent(UTCab& cab, const string& command, istringstream& input) {
     } else if (command == Commands::carArrivalDestination) {
         printCarEvent(carId, cab.carArrivalDestination(carId),
                       "arrived at destination.", "is not on any trip.");
+    } else if (command == Commands::carArrivalStation) {
+        printCarEvent(carId, cab.carArrivalStation(carId),
+                      "arrived at charging station.", "is not en route to any charging station.");
+    } else if (command == Commands::carFullyCharged) {
+        printCarEvent(carId, cab.carFullyCharged(carId),
+                      "is fully charged and ready for service.", "is not charging.");
     }
 }
 

@@ -12,7 +12,8 @@ enum CarStatus {
     Idle,
     ToOrigin,
     ToDestination,
-    ToStation
+    ToStation,
+    Charging
 };
 
 class Car {
@@ -23,10 +24,13 @@ public:
     long double getBattery() const;
     CarStatus getStatus() const;
     int getTripId() const;
+    int getReservedStationId() const;
     long double batteryAfter(long long distance) const;
     void assignTrip(int tripId, bool reservedPort, int stationId);
     void arriveAtOrigin(Point origin);
     void arriveAtDestination(Point destination);
+    void arriveAtStation(Point station);
+    void finishCharging();
 
 private:
     string model;
